@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>Sales Entry | KGL</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <style>
+        :root {
+            --sidebar-width: 250px;
+            --kgl-blue: #3498db;
+            --kgl-dark: #2c3e50;
+            --kgl-accent-dark: #2f85bd;
+            --kgl-light: #f4f7f6;
+        }
+        body { background-color: var(--kgl-light); font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .sidebar {
+            width: var(--sidebar-width);
+            height: 100vh;
+            position: fixed;
+            background: var(--kgl-dark);
+            color: white;
+            padding-top: 2rem;
+            z-index: 100;
+        }
+        .brand-logo { width: 120px; height: auto; display: block; margin: 0 auto 10px; }
+        .nav-link { color: rgba(255,255,255,0.7); cursor: pointer; transition: 0.3s; border-radius: 5px; margin: 5px 15px; padding: 10px 15px; }
+        .nav-link:hover, .nav-link.active { background: var(--kgl-blue); color: white; }
+        .main-wrapper { margin-left: var(--sidebar-width); min-height: 100vh; }
+        .top-header {
+            background: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .main-content { padding: 2rem; }
+        .hidden-section { display: none; }
+        .form-container { background: white; padding: 2rem; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        .section-title { border-left: 4px solid var(--kgl-blue); padding-left: 10px; margin-bottom: 20px; font-weight: bold; color: #444; }
+        .stock-alert { 
+            display: none; 
+            background: #fff3cd; 
+            border-left: 5px solid #ffc107; 
+            padding: 15px; 
+            margin-bottom: 20px; 
+            border-radius: 4px;
+        }
+        .card-stats { transition: transform 0.2s; border: none; }
+        .card-stats:hover { transform: translateY(-5px); }
+        .alert-dismissible { display: none; }
+        .bg-primary, .bg-success, .bg-warning, .bg-info { background-color: var(--kgl-blue) !important; color: #fff !important; }
+        .text-primary, .text-success, .text-warning, .text-info { color: var(--kgl-blue) !important; }
+        .btn-primary, .btn-success, .btn-warning, .btn-info { background-color: var(--kgl-blue) !important; border-color: var(--kgl-blue) !important; color: #fff !important; }
+        .btn-primary:hover, .btn-success:hover, .btn-warning:hover, .btn-info:hover { background-color: var(--kgl-accent-dark) !important; border-color: var(--kgl-accent-dark) !important; }
+        .btn-outline-primary { color: var(--kgl-blue) !important; border-color: var(--kgl-blue) !important; }
+        .btn-outline-primary:hover { background-color: var(--kgl-blue) !important; color: #fff !important; }
+    </style>
+</head>
+<body>
+
+<div class="sidebar">
+    <div class="px-4 mb-4">
+        <img src="Images/logoKGL.png" alt="KGL Logo" class="brand-logo">
+        <h4 class="text-white fw-bold">KGL</h4>
+        <small class="text-muted">Sales Portal</small>
+    </div>
+    
+    <ul class="nav flex-column mt-4">
+        <li class="nav-item"><a class="nav-link active" id="nav-home" onclick="showSection('home-section')"><i class="bi bi-house-door me-2"></i>Home</a></li>
+        <li class="nav-item"><a class="nav-link" id="nav-cash" onclick="showSection('cash-section')"><i class="bi bi-cash-coin me-2"></i>Cash Sale</a></li>
+        <li class="nav-item"><a class="nav-link" id="nav-credit" onclick="showSection('credit-section')"><i class="bi bi-credit-card me-2"></i>Credit Sale</a></li>
+    </ul>
+
+    <div class="position-absolute bottom-0 w-100 p-3">
+        <hr class="text-secondary">
+        <a href="#" onclick="KGL.logout()" class="btn btn-outline-light btn-sm w-100"><i class="bi bi-box-arrow-left me-2"></i>Logout</a>
+    </div>
+</div>
+
+<div class="main-wrapper">
+    <header class="top-header">
+        <span class="breadcrumb-text" id="breadcrumb">Sales / <strong>Home</strong></span>
+        <span class="badge bg-success text-white p-2 px-3 shadow-sm"><i class="bi bi-person-circle me-1"></i>Sales Agent: <span id="agentName">Agent</span></span>
+    </header>
+
+    <main class="main-content">
+        <div id="stockAlert" class="stock-alert shadow-sm">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i><strong>Stock Warning:</strong> This item is currently out of stock! Management has been notified.
+        </div>
+
+        <!-- Home Section -->
+        <div id="home-section">
+            <h3 class="text-primary fw-bold mb-4">Sales Dashboard</h3>
+            <div class="row mb-5">
+                <div class="col-md-6">
+                    <div class="card card-stats p-3 shadow-sm">
+                        <h6 class="text-muted">Today's Total Sales</h6>
+                        <h2 class="fw-bold text-success" id="dailyTotalDisplay">UGX 0</h2>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card card-stats p-3 shadow-sm">
+                        <h6 class="text-muted">Transactions Today</h6>
+                        <h2 class="fw-bold text-info" id="transactionCountDisplay">0</h2>
+                    </div>
+                </div>
+            </div>
+
+            <div class="alert alert-info" role="alert">
+                <i class="bi bi-info-circle-fill me-2"></i>
+                <strong>Welcome!</strong> Use the Cash Sale or Credit Sale tabs to record transactions.
+            </div>
+        </div>
+
+        <!-- Cash Sale Section -->
+        <div id="cash-section" class="hidden-section">
+            <h3 class="text-primary mb-4 fw-bold">Record Cash Sale</h3>
+            <div class="alert alert-warning alert-dismissible fade" id="validationAlert" role="alert">
+                <span id="validationMessage"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+            
+            <form id="cashSaleForm" class="form-container">
+                <div class="section-title">Transaction Details</div>
+                
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Produce Name <span class="text-danger">*</span></label>
+                        <select class="form-select" id="cashProduce" name="produceName" required onchange="updateCashPrice()">
+                            <option value="">-- Select Produce --</option>
+                            <option value="Beans">Beans</option>
+                            <option value="Grain Maize">Grain Maize</option>
+                            <option value="Cow peas">Cow peas</option>
+                            <option value="G-nuts">G-nuts</option>
+                            <option value="Soybeans">Soybeans</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Produce Type (e.g., Legume) <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="cashProduceType" name="produceType" placeholder="e.g., Legume" required>
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Tonnage (Kgs) <span class="text-danger">*</span></label>
+                        <input type="number" class="form-control" id="cashTonnage" name="tonnage" min="1" placeholder="e.g., 500" required>
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Unit Price (UGX) <span class="text-danger">*</span></label>
+                        <input type="number" class="form-control" id="cashUnitPrice" name="unitPrice" min="1" placeholder="e.g., 5000" required>
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Total Amount (UGX) <span class="text-danger">*</span></label>
+                        <input type="number" class="form-control bg-light" id="cashTotal" name="amount" readonly>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Buyer's Name <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="cashBuyer" name="buyerName" minlength="2" placeholder="e.g., John Doe" required>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Time <span class="text-danger">*</span></label>
+                        <input type="time" class="form-control" id="cashTime" name="time" required>
+                    </div>
+                </div>
+
+                <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                    <button type="reset" class="btn btn-secondary">Clear Form</button>
+                    <button type="submit" class="btn btn-success px-5">Complete Cash Sale</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Credit Sale Section -->
+        <div id="credit-section" class="hidden-section">
+            <h3 class="text-primary mb-4 fw-bold">Record Credit Sale</h3>
+            <div class="alert alert-warning alert-dismissible fade" id="creditValidationAlert" role="alert">
+                <span id="creditValidationMessage"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+
+            <form id="creditSaleForm" class="form-container">
+                <div class="section-title">Buyer Information</div>
+                
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Buyer Name <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="creditBuyer" name="buyerName" minlength="2" placeholder="e.g., Jane Smith" required>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">National ID (NIN) <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="creditNIN" name="nin" placeholder="e.g., CM123456789012" required>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Phone Number <span class="text-danger">*</span></label>
+                        <input type="tel" class="form-control" id="creditPhone" name="contactPhoneNumber" placeholder="e.g., +256701234567" required>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Due Date <span class="text-danger">*</span></label>
+                        <input type="date" class="form-control" id="creditDueDate" name="dueDate" required>
+                    </div>
+                </div>
+
+                <div class="section-title mt-4">Transaction Details</div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Produce Name <span class="text-danger">*</span></label>
+                        <select class="form-select" id="creditProduce" name="produceName" required>
+                            <option value="">-- Select Produce --</option>
+                            <option value="Beans">Beans</option>
+                            <option value="Grain Maize">Grain Maize</option>
+                            <option value="Cow peas">Cow peas</option>
+                            <option value="G-nuts">G-nuts</option>
+                            <option value="Soybeans">Soybeans</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Produce Type <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="creditProduceType" name="produceType" placeholder="e.g., Legume" required>
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Tonnage (Kgs) <span class="text-danger">*</span></label>
+                        <input type="number" class="form-control" id="creditTonnage" name="tonnage" min="1" placeholder="e.g., 250" required>
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Unit Price (UGX) <span class="text-danger">*</span></label>
+                        <input type="number" class="form-control" id="creditUnitPrice" name="unitPrice" min="1" placeholder="e.g., 5000" required>
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Total Amount (UGX) <span class="text-danger">*</span></label>
+                        <input type="number" class="form-control bg-light" id="creditTotal" name="amount" readonly>
+                    </div>
+
+                    <div class="col-md-12 mb-3">
+                        <label class="form-label">Notes</label>
+                        <textarea class="form-control" id="creditNotes" name="notes" rows="2" placeholder="Optional notes..."></textarea>
+                    </div>
+                </div>
+
+                <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                    <button type="reset" class="btn btn-secondary">Clear Form</button>
+                    <button type="submit" class="btn btn-warning px-5 fw-bold">Log Credit Sale</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Sales History Section -->
+        <div class="mt-5">
+            <h4 class="fw-bold mb-3">Today's Transactions</h4>
+            <div class="card border-0 shadow-sm">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Time</th>
+                                <th>Type</th>
+                                <th>Buyer</th>
+                                <th>Produce</th>
+                                <th>Tonnage</th>
+                                <th>Total (UGX)</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="salesTableBody">
+                            <tr>
+                                <td colspan="7" class="text-center text-muted py-4">No transactions recorded yet.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script src="app.js"></script>
+<script src="js/sales.js"></script>
+
+</body>
+</html>
+

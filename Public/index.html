@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | Karibu Groceries LTD</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        /* --- 1. Variables & Reset --- */
+        :root {
+            --primary-blue: #4e73df;
+            --dark-gray: #1e2125;
+            --light-bg: #f0f2f5;
+            --white: #ffffff;
+            --text-muted: #858796;
+            --shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.15);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        /* --- 2. Layout Structure --- */
+        body {
+            background-color: var(--light-bg);
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .login-container {
+            display: flex;
+            width: 1000px;
+            max-width: 100%;
+            height: 600px;
+            background: var(--white);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+
+        /* --- 3. Left Panel (Image & Branding) --- */
+        .left-panel {
+            flex: 1.2;
+            position: relative;
+            color: var(--white);
+        }
+
+        .panel-bg {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+
+        .content-overlay {
+            position: relative;
+            z-index: 2;
+            height: 100%;
+            padding: 60px;
+            background: rgba(0, 0, 0, 0.4); /* Darken image for text readability */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .sub-text {
+            font-size: 1.1rem;
+            font-weight: 300;
+            margin-bottom: 5px;
+        }
+
+        .content-overlay h1 {
+            font-size: 3rem;
+            font-weight: 600;
+            line-height: 1.1;
+            margin-bottom: 15px;
+        }
+
+        /* --- 4. Right Panel (Form) --- */
+        .right-panel {
+            flex: 1;
+            padding: 60px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            background: var(--white);
+        }
+
+        .form-title {
+            color: var(--primary-blue);
+            font-size: 1.8rem;
+            margin-bottom: 30px;
+            font-weight: 600;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 15px;
+            border: 1px solid #d1d3e2;
+            border-radius: 8px;
+            background: #f8f9fc;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        .input-group input:focus {
+            border-color: var(--primary-blue);
+            background: var(--white);
+        }
+
+        /* --- 5. Form Footer & Buttons --- */
+        .form-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.85rem;
+            margin-bottom: 30px;
+            color: var(--text-muted);
+        }
+
+        .member-link {
+            color: var(--primary-blue);
+            text-decoration: none;
+        }
+
+        .forgot-panel {
+            display: none;
+            margin-top: 15px;
+            padding: 14px;
+            border: 1px solid #d1d3e2;
+            border-radius: 10px;
+            background: #f8f9fc;
+        }
+
+        .forgot-panel.show {
+            display: block;
+        }
+
+        .forgot-title {
+            font-size: 0.95rem;
+            color: var(--dark-gray);
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .forgot-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .btn-small {
+            border: 1px solid var(--primary-blue);
+            background: var(--primary-blue);
+            color: #fff;
+            border-radius: 8px;
+            padding: 9px 12px;
+            cursor: pointer;
+            font-size: 0.85rem;
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--primary-blue);
+        }
+
+        .small-note {
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            margin-top: 8px;
+        }
+
+        .btn-subscribe {
+            width: 100%;
+            padding: 15px;
+            background: var(--primary-blue);
+            color: white;
+            border: none;
+            border-radius: 30px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 4px 10px rgba(78, 115, 223, 0.3);
+        }
+
+        .btn-subscribe:hover {
+            background: #2e59d9;
+            transform: translateY(-2px);
+        }
+
+        .copyright {
+            margin-top: 30px;
+            text-align: center;
+            font-size: 0.75rem;
+            color: #b7b9cc;
+        }
+
+        /* --- 6. Responsive Fix --- */
+        @media (max-width: 768px) {
+            .left-panel { display: none; }
+            .login-container { width: 400px; height: auto; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="login-container">
+        <div class="left-panel">
+            <img src="Images/pr.jpg" alt="Grocery Background" class="panel-bg">
+            <div class="content-overlay">
+               
+                <h1>KARIBU<br>GROCERIES  <br> LTD</h1>
+             
+            </div>
+        </div>
+
+        <div class="right-panel">
+            <form id="loginForm" class="login-form">
+                <h2 class="form-title">Login Account</h2>
+                
+                <div class="input-group">
+                    <input type="text" id="username" name="username" placeholder="Username (e.g., manager)" required>
+                </div>
+
+                <div class="input-group">
+                    <input type="password" id="password" name="password" placeholder="Password" required>
+                </div>
+
+                <div class="form-footer">
+                    <label>
+                        <input type="checkbox"> Keep me signed in
+                    </label>
+                    <a href="#" id="forgotPasswordToggle" class="member-link">Forgot Password?</a>
+                </div>
+
+                <button type="submit" class="btn-subscribe">LOGIN</button>
+            </form>
+
+            <div id="forgotPanel" class="forgot-panel">
+                <p class="forgot-title">Reset your password</p>
+                <div class="input-group">
+                    <input type="email" id="forgotEmail" placeholder="Your account email">
+                </div>
+                <div class="forgot-actions">
+                    <button type="button" id="requestResetBtn" class="btn-small">Request Token</button>
+                    <button type="button" id="closeForgotPanelBtn" class="btn-small btn-ghost">Close</button>
+                </div>
+                <div class="input-group" style="margin-top: 12px;">
+                    <input type="text" id="resetToken" placeholder="Reset token">
+                </div>
+                <div class="input-group">
+                    <input type="password" id="newPassword" placeholder="New password (min 6 chars)">
+                </div>
+                <div class="forgot-actions">
+                    <button type="button" id="resetPasswordBtn" class="btn-small">Reset Password</button>
+                </div>
+                <p class="small-note">In development, the token is returned by API after request.</p>
+            </div>
+            <p class="copyright">&copy; 2024 Karibu Groceries LTD</p>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+    <script src="js/index.js"></script>
+</body>
+</html>

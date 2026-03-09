@@ -1,0 +1,138 @@
+/* --- Global Navigation Styles --- */
+.navbar {
+    background-color: #2c3e50; /* Dark Blue - Professional */
+    height: 80px;
+    display: flex;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.nav-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 90%;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.logo-group a {
+    display: flex;
+    align-items: center;
+    text-decoration: none;
+    gap: 12px; /* Space between logo and text */
+}
+
+.logo-text {
+    color: #ffffff;
+    font-size: 22px;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+
+.nav-menu {
+    display: flex;
+    list-style: none;
+    align-items: center;
+    margin: 0;
+    padding: 0;
+}
+
+.nav-menu li a {
+    color: #ffffff;
+    padding: 10px 20px;
+    text-decoration: none;
+    font-weight: 500;
+    transition: color 0.3s ease;
+}
+
+.nav-menu li a:hover {
+    color: #27ae60; /* Success Green hover effect */
+}
+
+/* Highlight the current active page */
+.nav-menu li a.active {
+    border-bottom: 3px solid #27ae60;
+    color: #27ae60;
+}
+
+/* Styled Login Button */
+.login-btn {
+    background-color: #27ae60;
+    color: white !important;
+    border-radius: 5px;
+    margin-left: 15px;
+    padding: 10px 25px !important;
+    transition: background 0.3s ease !important;
+}
+
+.login-btn:hover {
+    background-color: #219150 !important;
+}
+
+/* --- About Page Specific Styles --- */
+.page-banner {
+    background: linear-gradient(rgba(44, 62, 80, 0.9), rgba(44, 62, 80, 0.9)), url('../Images/banner-bg.jpg');
+    background-size: cover;
+    color: white;
+    padding: 80px 20px;
+    text-align: center;
+    margin-bottom: 40px;
+}
+
+.about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+    align-items: center;
+    margin-bottom: 60px;
+}
+
+/* Responsive adjustment for Mobile */
+@media (max-width: 768px) {
+    .navbar {
+        height: auto;
+        padding: 15px 0;
+    }
+    .nav-container {
+        flex-direction: column;
+        gap: 15px;
+    }
+    .about-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.section {
+    padding: 40px 0;
+    text-align: center;
+}
+
+.gray-bg {
+    background-color: #f9f9f9;
+    padding: 60px 20px;
+    border-radius: 10px;
+}
+
+/* Reusing your feat-card styles from index */
+.feat-card {
+    background: white;
+    padding: 30px;
+    border-radius: 8px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.feat-card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+}
+
+.feat-card i {
+    font-size: 2.5rem;
+    color: #27ae60;
+    margin-bottom: 15px;
+}

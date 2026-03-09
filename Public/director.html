@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>Director Dashboard | KGL Executive</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <style>
+        :root { --kgl-green: #2c3e50; --kgl-dark: #3498db; --kgl-accent-dark: #2f85bd; --kgl-light: #f4f7f6; }
+        body { background-color: var(--kgl-light); font-family: 'Segoe UI', sans-serif; }
+        .brand-logo { width: 120px; height: auto; display: block; margin: 0 auto 10px; }
+        
+        /* Sidebar Styling */
+        .sidebar { background-color: var(--kgl-green); width: 260px; height: 100vh; position: fixed; color: white; z-index: 1000; transition: all 0.3s; }
+        .main-wrapper { margin-left: 260px; min-height: 100vh; }
+        .nav-link { color: rgba(255,255,255,0.8); cursor: pointer; border-radius: 5px; margin: 5px 15px; padding: 12px; display: block; text-decoration: none; transition: 0.2s; }
+        .nav-link:hover { background: rgba(255,255,255,0.1); color: white; }
+        .nav-link.active { background: var(--kgl-dark); color: white; border-left: 4px solid white; }
+        
+        /* Analytics Styling */
+        .revenue-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 30px; }
+        .period-card { background: white; padding: 20px; border-radius: 12px; border: none; box-shadow: 0 4px 6px rgba(0,0,0,0.05); border-top: 4px solid var(--kgl-green); transition: transform 0.2s; }
+        .period-card:hover { transform: translateY(-5px); }
+        .period-label { color: #6c757d; font-size: 0.85rem; font-weight: 600; text-transform: uppercase; }
+        .period-value { font-size: 1.4rem; font-weight: 700; color: var(--kgl-dark); margin-top: 5px; }
+        
+        .branch-card { border: none; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+        .add-btn-circle { width: 45px; height: 45px; border-radius: 50%; background: var(--kgl-green); color: white; border: none; font-size: 24px; display: flex; align-items: center; justify-content: center; transition: 0.3s; }
+        .add-btn-circle:hover { background: var(--kgl-dark); transform: rotate(90deg); }
+        .hidden-section { display: none; }
+        
+        /* Table Styling */
+        .table-container { background: white; border-radius: 12px; overflow: hidden; }
+        .table thead { background-color: #f8f9fa; }
+        .badge-role { font-size: 0.75rem; padding: 5px 10px; border-radius: 20px; }
+        .bg-primary, .bg-success, .bg-warning, .bg-info, .bg-info-subtle, .bg-warning-subtle, .bg-success-subtle {
+            background-color: var(--kgl-dark) !important;
+            color: #fff !important;
+        }
+        .text-primary, .text-success, .text-warning, .text-info { color: var(--kgl-dark) !important; }
+        .border-primary, .border-success, .border-warning, .border-info { border-color: var(--kgl-dark) !important; }
+        .btn-primary, .btn-success, .btn-warning, .btn-info { background-color: var(--kgl-dark) !important; border-color: var(--kgl-dark) !important; color: #fff !important; }
+        .btn-primary:hover, .btn-success:hover, .btn-warning:hover, .btn-info:hover { background-color: var(--kgl-accent-dark) !important; border-color: var(--kgl-accent-dark) !important; }
+        .btn-outline-primary { color: var(--kgl-dark) !important; border-color: var(--kgl-dark) !important; }
+        .btn-outline-primary:hover { background-color: var(--kgl-dark) !important; color: #fff !important; }
+    </style>
+
+    <style media="print">
+        @page {
+            margin: 0.5in;
+            size: A4;
+        }
+        
+        body {
+            font-size: 12px;
+        }
+        
+        .sidebar, .nav-link, .add-btn-circle, .btn, .position-absolute, 
+        .d-flex.justify-content-between.align-items-center button,
+        .hidden-section {
+            display: none !important;
+        }
+        
+        .main-wrapper {
+            margin-left: 0 !important;
+            width: 100% !important;
+        }
+        
+        .card {
+            border: 1px solid #dee2e6 !important;
+            box-shadow: none !important;
+        }
+        
+        .table {
+            font-size: 11px;
+        }
+        
+        .table th, .table td {
+            padding: 8px 4px;
+        }
+        
+        h4, h5, h6 {
+            color: #000 !important;
+            font-size: 16px;
+        }
+        
+        .period-card, .branch-card {
+            break-inside: avoid;
+        }
+        
+        .revenue-grid {
+            display: block !important;
+        }
+        
+        .period-card {
+            display: inline-block;
+            width: 48%;
+            margin-right: 2%;
+            margin-bottom: 10px;
+        }
+        
+        .print-header {
+            text-align: center;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #000;
+            padding-bottom: 10px;
+        }
+        
+        .print-date {
+            text-align: right;
+            font-size: 10px;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<nav class="sidebar">
+    <div class="p-4 text-center">
+        <img src="Images/logoKGL.png" alt="KGL Logo" class="brand-logo">
+        <h3 class="fw-bold mb-0">KGL</h3>
+        <small class="text-white-50">DIRECTOR PORTAL</small>
+        <hr class="bg-white opacity-25">
+    </div>
+    <ul class="nav flex-column">
+        <li class="nav-item"><a class="nav-link active" id="nav-agg" onclick="showSection('agg-section')"><i class="bi bi-bar-chart-line me-2"></i> Global Analytics</a></li>
+        <li class="nav-item"><a class="nav-link" id="nav-sales" onclick="showSection('sales-section')"><i class="bi bi-receipt me-2"></i> Sales Overview</a></li>
+        <li class="nav-item"><a class="nav-link" id="nav-credit" onclick="showSection('credit-section')"><i class="bi bi-credit-card me-2"></i> Credit Overview</a></li>
+        <li class="nav-item"><a class="nav-link" id="nav-stock" onclick="showSection('stock-section')"><i class="bi bi-box-seam me-2"></i> Stock Overview</a></li>
+        <li class="nav-item"><a class="nav-link" id="nav-user" onclick="showSection('user-section')"><i class="bi bi-people me-2"></i> User Management</a></li>
+    </ul>
+    <div class="position-absolute bottom-0 w-100 p-3">
+        <a href="#" onclick="KGL.logout()" class="btn btn-outline-light w-100 btn-sm"><i class="bi bi-box-arrow-left me-2"></i>Logout</a>
+    </div>
+</nav>
+
+<div class="main-wrapper">
+    <header class="p-3 bg-white border-bottom d-flex justify-content-between align-items-center sticky-top">
+        <span id="breadcrumb" class="fw-medium text-muted">Director / <strong>Global Analytics</strong></span>
+        <div class="d-flex align-items-center">
+            <span class="me-3 text-muted small">Feb 28, 2026</span>
+            <span class="badge bg-success p-2 px-3 rounded-pill shadow-sm"><i class="bi bi-person-circle me-1"></i>Mr. Orban</span>
+        </div>
+    </header>
+
+    <main class="p-4">
+        <div id="agg-section">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h4 class="fw-bold m-0" style="color: var(--kgl-green);"><i class="bi bi-bar-chart-line me-2"></i>Consolidated Revenue Aggregations</h4>
+                <button class="btn btn-outline-primary" onclick="printSection('agg-section')">
+                    <i class="bi bi-printer me-2"></i>Print Report
+                </button>
+            </div>
+            
+            <div class="revenue-grid">
+                <div class="period-card">
+                    <div class="period-label">Daily Sales</div>
+                    <div id="dailyVal" class="period-value text-success">UGX 0</div>
+                    <small class="text-muted">Today's Total</small>
+                </div>
+                <div class="period-card">
+                    <div class="period-label">Weekly Sales</div>
+                    <div id="weeklyVal" class="period-value">UGX 0</div>
+                    <small class="text-muted">Last 7 Days</small>
+                </div>
+                <div class="period-card">
+                    <div class="period-label">Monthly Sales</div>
+                    <div id="monthlyVal" class="period-value">UGX 0</div>
+                    <small class="text-muted">Current Month</small>
+                </div>
+                <div class="period-card" style="border-top-color: #0d6efd;">
+                    <div class="period-label">Annual Sales</div>
+                    <div id="annualVal" class="period-value">UGX 0</div>
+                    <small class="text-muted">Year to Date</small>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div class="card branch-card p-4">
+                        <h6 class="fw-bold border-bottom pb-2 mb-3 text-success"><i class="bi bi-geo-alt me-2"></i>Maganjo Branch Totals</h6>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Total Gross Revenue</span>
+                            <span id="maganjoRevenue" class="fw-bold">UGX 0</span>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <span>Credit Receivables</span>
+                            <span id="maganjoCredit" class="fw-bold text-danger">UGX 0</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card branch-card p-4">
+                        <h6 class="fw-bold border-bottom pb-2 mb-3 text-success"><i class="bi bi-geo-alt me-2"></i>Matugga Branch Totals</h6>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Total Gross Revenue</span>
+                            <span id="matuggaRevenue" class="fw-bold">UGX 0</span>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <span>Credit Receivables</span>
+                            <span id="matuggaCredit" class="fw-bold text-danger">UGX 0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="sales-section" class="hidden-section">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h4 class="fw-bold m-0" style="color: var(--kgl-green);"><i class="bi bi-receipt me-2"></i>Sales Overview</h4>
+                <button class="btn btn-outline-primary" onclick="printSection('sales-section')">
+                    <i class="bi bi-printer me-2"></i>Print Report
+                </button>
+            </div>
+            
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div class="card branch-card p-4">
+                        <h6 class="fw-bold border-bottom pb-2 mb-3 text-success"><i class="bi bi-cash me-2"></i>Cash Sales Summary</h6>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Total Cash Sales</span>
+                            <span id="totalCashSales" class="fw-bold">UGX 0</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Cash Transactions</span>
+                            <span id="cashTransactions" class="fw-bold">0</span>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <span>Average Sale</span>
+                            <span id="avgCashSale" class="fw-bold">UGX 0</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card branch-card p-4">
+                        <h6 class="fw-bold border-bottom pb-2 mb-3 text-primary"><i class="bi bi-graph-up me-2"></i>Sales Performance</h6>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Today's Sales</span>
+                            <span id="todaySales" class="fw-bold">UGX 0</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>This Week</span>
+                            <span id="weekSales" class="fw-bold">UGX 0</span>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <span>This Month</span>
+                            <span id="monthSales" class="fw-bold">UGX 0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card branch-card p-4 mt-4">
+                <h6 class="fw-bold border-bottom pb-2 mb-3"><i class="bi bi-list-ul me-2"></i>Recent Sales Transactions</h6>
+                <div class="table-responsive table-container">
+                    <table class="table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Type</th>
+                                <th>Product</th>
+                                <th>Branch</th>
+                                <th>Amount</th>
+                                <th>Agent</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recentSalesTable">
+                            <tr>
+                                <td colspan="6" class="text-center text-muted py-4">Loading sales data...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div id="credit-section" class="hidden-section">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h4 class="fw-bold m-0" style="color: var(--kgl-green);"><i class="bi bi-credit-card me-2"></i>Credit Overview</h4>
+                <button class="btn btn-outline-primary" onclick="printSection('credit-section')">
+                    <i class="bi bi-printer me-2"></i>Print Report
+                </button>
+            </div>
+            
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div class="card branch-card p-4">
+                        <h6 class="fw-bold border-bottom pb-2 mb-3 text-warning"><i class="bi bi-clock me-2"></i>Credit Summary</h6>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Total Credit Extended</span>
+                            <span id="totalCreditExtended" class="fw-bold">UGX 0</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Outstanding Balance</span>
+                            <span id="outstandingCredit" class="fw-bold text-danger">UGX 0</span>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <span>Credit Transactions</span>
+                            <span id="creditTransactions" class="fw-bold">0</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card branch-card p-4">
+                        <h6 class="fw-bold border-bottom pb-2 mb-3 text-info"><i class="bi bi-calendar-check me-2"></i>Due Dates</h6>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Due This Week</span>
+                            <span id="dueThisWeek" class="fw-bold text-warning">UGX 0</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Overdue</span>
+                            <span id="overdueCredit" class="fw-bold text-danger">UGX 0</span>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <span>Paid This Month</span>
+                            <span id="paidThisMonth" class="fw-bold text-success">UGX 0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card branch-card p-4 mt-4">
+                <h6 class="fw-bold border-bottom pb-2 mb-3"><i class="bi bi-list-ul me-2"></i>Active Credit Accounts</h6>
+                <div class="table-responsive table-container">
+                    <table class="table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Customer</th>
+                                <th>Amount Due</th>
+                                <th>Due Date</th>
+                                <th>Branch</th>
+                                <th>Status</th>
+                                <th>Contact</th>
+                            </tr>
+                        </thead>
+                        <tbody id="creditAccountsTable">
+                            <tr>
+                                <td colspan="6" class="text-center text-muted py-4">Loading credit data...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div id="stock-section" class="hidden-section">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h4 class="fw-bold m-0" style="color: var(--kgl-green);"><i class="bi bi-box-seam me-2"></i>Stock Overview</h4>
+                <button class="btn btn-outline-primary" onclick="printSection('stock-section')">
+                    <i class="bi bi-printer me-2"></i>Print Report
+                </button>
+            </div>
+            
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div class="card branch-card p-4">
+                        <h6 class="fw-bold border-bottom pb-2 mb-3 text-success"><i class="bi bi-warehouse me-2"></i>Maganjo Branch Stock</h6>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Total Stock (Kg)</span>
+                            <span id="maganjoTotalStock" class="fw-bold">0 kg</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Stock Value</span>
+                            <span id="maganjoStockValue" class="fw-bold">UGX 0</span>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <span>Product Types</span>
+                            <span id="maganjoProductTypes" class="fw-bold">0</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card branch-card p-4">
+                        <h6 class="fw-bold border-bottom pb-2 mb-3 text-primary"><i class="bi bi-warehouse me-2"></i>Matugga Branch Stock</h6>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Total Stock (Kg)</span>
+                            <span id="matuggaTotalStock" class="fw-bold">0 kg</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Stock Value</span>
+                            <span id="matuggaStockValue" class="fw-bold">UGX 0</span>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <span>Product Types</span>
+                            <span id="matuggaProductTypes" class="fw-bold">0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card branch-card p-4 mt-4">
+                <h6 class="fw-bold border-bottom pb-2 mb-3"><i class="bi bi-list-ul me-2"></i>Current Inventory</h6>
+                <div class="table-responsive table-container">
+                    <table class="table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Type</th>
+                                <th>Branch</th>
+                                <th>Stock (Kg)</th>
+                                <th>Unit Price</th>
+                                <th>Total Value</th>
+                            </tr>
+                        </thead>
+                        <tbody id="inventoryTable">
+                            <tr>
+                                <td colspan="6" class="text-center text-muted py-4">Loading inventory data...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div id="user-section" class="hidden-section">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h4 class="fw-bold m-0" style="color: var(--kgl-green);"><i class="bi bi-people me-2"></i>Staff Registry</h4>
+                    <small class="text-muted">Manage company users and branch assignments</small>
+                </div>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addUserModal">
+                        <i class="bi bi-person-plus me-2"></i>Add User
+                    </button>
+                    <button class="btn btn-outline-primary" onclick="printSection('user-section')">
+                        <i class="bi bi-printer me-2"></i>Print Report
+                    </button>
+                </div>
+            </div>
+                
+                <div class="table-responsive table-container">
+                    <table class="table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Role</th>
+                                <th>Branch</th>
+                                <th>Status</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="staffTableBody">
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="rounded-circle bg-success text-white d-flex align-items-center justify-content-center me-2" style="width: 32px; height: 32px; font-size: 12px;">IS</div>
+                                        <span>Ivan Ssekamate</span>
+                                    </div>
+                                </td>
+                                <td><span class="badge bg-info-subtle text-info border border-info badge-role">Manager</span></td>
+                                <td>Matugga</td>
+                                <td><span class="text-success">● Active</span></td>
+                                <td class="text-end">
+                                    <button class="btn btn-sm text-warning" onclick="alert('Edit logic goes here')"><i class="bi bi-pencil-square"></i></button>
+                                    <button class="btn btn-sm text-danger" onclick="deleteRow(this)"><i class="bi bi-trash3"></i></button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<div class="modal fade" id="addUserModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title fw-bold">Register New Staff</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="staffForm">
+                <div class="modal-body p-4">
+                    <div class="row g-3">
+                        <div class="col-md-12">
+                            <label class="form-label small fw-bold">Full Name</label>
+                            <input type="text" id="staffName" class="form-control" placeholder="Enter full name" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold">Email Address</label>
+                            <input type="email" id="staffEmail" class="form-control" placeholder="official@kgl.com" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold">Password</label>
+                            <input type="password" id="staffPassword" class="form-control" placeholder="••••••••" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold">Role</label>
+                            <select id="staffRole" class="form-select" required onchange="toggleStaffSlotField()">
+                                <option value="Manager">Branch Manager</option>
+                                <option value="SalesAgent">Sales Agent</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold">Branch Assignment</label>
+                            <select id="staffBranch" class="form-select" required>
+                                <option value="Maganjo">Maganjo</option>
+                                <option value="Matugga">Matugga</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6" id="staffSlotContainer" style="display: none;">
+                            <label class="form-label small fw-bold">Staff Slot</label>
+                            <select id="staffSlot" class="form-select">
+                                <option value="">-- Select Slot --</option>
+                                <option value="1">Slot 1</option>
+                                <option value="2">Slot 2</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 p-4">
+                    <button type="button" class="btn btn-light px-4" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-success px-4" style="background: var(--kgl-green);">Create Account</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="editUserModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header bg-warning text-dark">
+                <h5 class="modal-title fw-bold">Edit Staff Member</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="editStaffForm">
+                <div class="modal-body p-4">
+                    <input type="hidden" id="editUserId">
+                    <div class="row g-3">
+                        <div class="col-md-12">
+                            <label class="form-label small fw-bold">Full Name</label>
+                            <input type="text" id="editStaffName" class="form-control" placeholder="Enter full name" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold">Email Address</label>
+                            <input type="email" id="editStaffEmail" class="form-control" placeholder="official@kgl.com" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold">Role</label>
+                            <select id="editStaffRole" class="form-select" required onchange="toggleEditStaffSlotField()">
+                                <option value="Manager">Branch Manager</option>
+                                <option value="SalesAgent">Sales Agent</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold">Branch Assignment</label>
+                            <select id="editStaffBranch" class="form-select" required>
+                                <option value="Maganjo">Maganjo</option>
+                                <option value="Matugga">Matugga</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6" id="editStaffSlotContainer" style="display: none;">
+                            <label class="form-label small fw-bold">Staff Slot</label>
+                            <select id="editStaffSlot" class="form-select">
+                                <option value="">-- Select Slot --</option>
+                                <option value="1">Slot 1</option>
+                                <option value="2">Slot 2</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 p-4">
+                    <button type="button" class="btn btn-light px-4" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-warning px-4">Update Staff</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="app.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="js/director.js"></script>
+</body>
+</html>
